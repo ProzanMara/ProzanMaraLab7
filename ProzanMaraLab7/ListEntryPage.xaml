@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:ProzanMaraLab7.Models"
+             x:Class="ProzanMaraLab7.ListEntryPage"
+             Title="My Shopping Lists">
+
+    <ContentPage.ToolbarItems>
+
+        <ToolbarItem Text="Add Shopping List"
+                     Clicked="OnShopListAddedClicked" />
+
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="10"
+          RowSpacing="10">
+
+        <SearchBar x:Name="searchBar"
+                   Grid.Row="0"
+                   Placeholder="Search shopping lists"
+                   TextChanged="OnSearchTextChanged" />
+
+        <CollectionView x:Name="collectionView"
+                        Grid.Row="1"
+                        SelectionMode="Single"
+                        SelectionChanged="OnSelectionChanged">
+
+            <CollectionView.EmptyView>
+
+                <Label Text="No shopping lists yet."
+                       HorizontalOptions="Center"
+                       Margin="0,20,0,0" />
+
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="models:ShopList">
+
+                    <VerticalStackLayout Padding="10"
+                                         Spacing="5">
+
+                        <Label Text="{Binding Description}"
+                               FontSize="18" />
+
+                        <Label Text="{Binding Date,
+                                      StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                               FontSize="13"
+                               TextColor="Gray" />
+
+                        <Label Text="{Binding Budget,
+                                      StringFormat='{0:N2} lei'}"
+                               FontSize="15"
+                               FontAttributes="Bold" />
+
+                    </VerticalStackLayout>
+
+                </DataTemplate>
+
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
