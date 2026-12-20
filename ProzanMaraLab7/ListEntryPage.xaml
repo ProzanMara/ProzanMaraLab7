@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:ProzanMaraLab7.Models"
@@ -7,10 +6,8 @@
              Title="My Shopping Lists">
 
     <ContentPage.ToolbarItems>
-
         <ToolbarItem Text="Add Shopping List"
                      Clicked="OnShopListAddedClicked" />
-
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,*"
@@ -22,46 +19,34 @@
                    Placeholder="Search shopping lists"
                    TextChanged="OnSearchTextChanged" />
 
-        <CollectionView x:Name="collectionView"
-                        Grid.Row="1"
-                        SelectionMode="Single"
-                        SelectionChanged="OnSelectionChanged">
+        <RefreshView x:Name="refreshView"
+                     Grid.Row="1"
+                     Refreshing="OnRefreshing">
 
-            <CollectionView.EmptyView>
+            <CollectionView x:Name="collectionView"
+                            SelectionMode="Single"
+                            SelectionChanged="OnSelectionChanged"
+                            EmptyView="No shopping lists yet.">
 
-                <Label Text="No shopping lists yet."
-                       HorizontalOptions="Center"
-                       Margin="0,20,0,0" />
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ShopList">
+                        <VerticalStackLayout Padding="10,20"
+                                             Spacing="8">
 
-            </CollectionView.EmptyView>
+                            <Label Text="{Binding Description}"
+                                   FontSize="20" />
 
-            <CollectionView.ItemTemplate>
+                            <Label Text="{Binding Date, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                                   FontSize="14"
+                                   TextColor="Gray" />
 
-                <DataTemplate x:DataType="models:ShopList">
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
 
-                    <VerticalStackLayout Padding="10"
-                                         Spacing="5">
+            </CollectionView>
 
-                        <Label Text="{Binding Description}"
-                               FontSize="18" />
-
-                        <Label Text="{Binding Date,
-                                      StringFormat='{0:dd.MM.yyyy HH:mm}'}"
-                               FontSize="13"
-                               TextColor="Gray" />
-
-                        <Label Text="{Binding Budget,
-                                      StringFormat='{0:N2} lei'}"
-                               FontSize="15"
-                               FontAttributes="Bold" />
-
-                    </VerticalStackLayout>
-
-                </DataTemplate>
-
-            </CollectionView.ItemTemplate>
-
-        </CollectionView>
+        </RefreshView>
 
     </Grid>
 

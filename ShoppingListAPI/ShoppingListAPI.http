@@ -1,0 +1,27 @@
+@ShoppingListAPI_HostAddress = http://localhost:5003
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+###
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+{
+    "description": "Test Refresh",
+    "date": "2026-12-20T22:00:00"
+}
+###
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+Content-Type: application/json
+{
+ "id": 1,
+ "description": "Cumpărături weekend (modificat)",
+ "date": "2026-12-19T10:00:00"
+}
+###
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+###
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+{
+    "description": "Fructe și legume",
+    "date": "2026-12-19T10:00:00"
+}

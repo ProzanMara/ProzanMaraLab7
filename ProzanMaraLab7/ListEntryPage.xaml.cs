@@ -5,19 +5,34 @@ namespace ProzanMaraLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        await LoadShopListsAsync(searchBar.Text);
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync("Fără conexiune",
+                "Verificați conexiunea la internet.", "OK");
+            return;
+        }
+
+        try
+        {
+            collectionView.ItemsSource = await service.GetShopListsAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
@@ -29,8 +44,7 @@ public partial class ListEntryPage : ContentPage
             });
     }
 
-    async void OnSelectionChanged(object? sender,
-        SelectionChangedEventArgs e)
+    async void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.FirstOrDefault() is not ShopList slist)
             return;
@@ -44,25 +58,50 @@ public partial class ListEntryPage : ContentPage
             });
     }
 
-    async void OnSearchTextChanged(object? sender,
-        TextChangedEventArgs e)
+    async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        await LoadShopListsAsync(e.NewTextValue);
+        try
+        {
+            if (string.IsNullOrWhiteSpace(e.NewTextValue))
+            {
+                collectionView.ItemsSource =
+                    await service.GetShopListsAsync();
+            }
+            else
+            {
+                collectionView.ItemsSource =
+                    await service.SearchShopListsAsync(e.NewTextValue);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare", ex.Message, "OK");
+        }
     }
 
-    async Task LoadShopListsAsync(string? text)
+    async void OnRefreshing(object sender, EventArgs e)
     {
-        text = text?.Trim() ?? string.Empty;
-
-        if (string.IsNullOrEmpty(text))
+        try
         {
-            collectionView.ItemsSource =
-                await database.GetShopListsAsync();
+            if (string.IsNullOrWhiteSpace(searchBar.Text))
+            {
+                collectionView.ItemsSource =
+                    await service.GetShopListsAsync();
+            }
+            else
+            {
+                collectionView.ItemsSource =
+                    await service.SearchShopListsAsync(searchBar.Text);
+            }
         }
-        else
+        catch (HttpRequestException ex)
         {
-            collectionView.ItemsSource =
-                await database.SearchShopListsAsync(text);
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi actualizate: {ex.Message}", "OK");
+        }
+        finally
+        {
+            refreshView.IsRefreshing = false;
         }
     }
 }
